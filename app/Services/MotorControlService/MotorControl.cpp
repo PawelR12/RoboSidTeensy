@@ -110,13 +110,11 @@ void MotorControl::task()
     // (it's not mandatory)
     // const TickType_t period = pdMS_TO_TICKS(kControlPeriodMs);
     // TODO: PR JP temporary set to 500, figure out what value we can set here
-    LOG_TRC("Hey from motor control!");
-
     if (!m_driver.init())
     {
         LOG_WRN("Failed to initialize PCA9685\r\n");
     }
-    const TickType_t period = pdMS_TO_TICKS(3);
+    const TickType_t period = pdMS_TO_TICKS(20);
     for (;;)
     {
         TickType_t lastWake = xTaskGetTickCount();

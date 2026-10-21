@@ -1,0 +1,14 @@
+{
+    "version": 4,
+    "configurePresets": [
+        {
+            "name": "RoboSid_Teensy",
+            "displayName": "RoboSid_Teensy Preset",
+            "description": "Preset to use with the RoboSid_Teensy project",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_CXX_STANDARD": "23"
+            }
+        }
+    ]
+}

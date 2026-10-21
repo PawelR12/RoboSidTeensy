@@ -9,7 +9,6 @@
 */
 #include "LoggerService.hpp"
 #include <LoggerService/LoggerService.hpp>
-#include <Arduino.h>
 
 using namespace services;
 
@@ -29,16 +28,17 @@ LoggerService::LoggerService(const char *serviceName,
                              configSTACK_DEPTH_TYPE stackDepth,
                              const UBaseType_t servicePriority,
                              StackType_t *stackBuffer, StaticTask_t *taskBuffer,
-                             loggerSettings settings, QueueHandle_t loggerQueue)
+                             loggerSettings settings, QueueHandle_t loggerQueue,
+                             usb_serial_class& hwSerial)
     : ServiceTemplate(serviceName, stackDepth, servicePriority, stackBuffer,
                       taskBuffer),
-      m_Settings(settings), m_LoggerQ(loggerQueue)
+      m_Settings(settings), m_LoggerQ(loggerQueue), m_Serial(hwSerial)
 {
 }
 
 void LoggerService::task()
 {
-    Serial.begin(9600);
+    m_Serial.begin(9600);
     while (true)
     {
         if (xQueueReceive(m_LoggerQ, &m_LogMessage, portMAX_DELAY) == pdPASS)
@@ -54,10 +54,10 @@ void LoggerService::flushUart()
     u8 logSize = _clampLog(m_LogMessage.size, m_MaxLogSize);
     for(u8 i = 0; i < logSize; i++)
     {
-        Serial.print(m_LogMessage.buf[i]);
+        m_Serial.print(m_LogMessage.buf[i]);
     }
     if(logSize == m_MaxLogSize)
     {
-        Serial.print("\r\n");
+        m_Serial.print("\r\n");
     }
 }

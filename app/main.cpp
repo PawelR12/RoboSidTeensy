@@ -5,6 +5,7 @@
 #include "queue.h"
 #include <MotorControlService/MotorControl.hpp>
 #include <HeartbeatService/Heartbeat.hpp>
+#include <DebugService/DevShell.hpp>
 #include <LoggerService/LoggerService.hpp>
 #include <Logger/Logger.hpp>
 #include <Wire.h>
@@ -19,11 +20,13 @@ PCA9685 PCA968Driver{Wire, 0x40};
 StaticTask_t heartbeatServiceTCB;
 StaticTask_t loggerServiceTCB;
 StaticTask_t motorControlServiceTCB;
+StaticTask_t devShellServiceTCB;
 
 /* Services freeRTOS tasks */
 StackType_t heartbeatServiceSTACK[HeartBeatS_STACK];
 StackType_t loggerServiceSTACK[LoggerS_STACK];
 StackType_t motorControlServiceSTACK[MotorControlS_STACK];
+StackType_t devShellServiceSTACK[DevShellS_STACK];
 
 /* Shared queues control blocks */
 StaticQueue_t loggerQueue_CB;
@@ -49,7 +52,7 @@ services::loggerSettings loggerSettings{
 services::LoggerService LoggerService("LoggerService", LoggerS_STACK,
                                       LoggerS_PRIORITY, loggerServiceSTACK,
                                       &loggerServiceTCB, loggerSettings,
-                                      LoggerQueue);
+                                      LoggerQueue, Serial);
 
 /* Static global service instances */
 services::Heartbeat Heartbeat("HeartBeatService", HeartBeatS_STACK,
@@ -61,6 +64,11 @@ services::MotorControl MotorControl("MotorControlService", MotorControlS_STACK,
     motorControlServiceSTACK,
     &motorControlServiceTCB, PCA968Driver);
 
+services::DevShell DevShell("DevShellService", MotorControlS_STACK,
+    MotorControlS_PRIORITY,
+    motorControlServiceSTACK,
+    &motorControlServiceTCB, Serial1);
+
 int main(void)
 {
     // Serial.begin(9600); // USB is always 12 or 480 Mbit/sec
@@ -69,6 +77,7 @@ int main(void)
     Logger->Init(LoggerQueue);
 	Heartbeat.create();
 	LoggerService.create();
+    MotorControl.create();
 	/* Start the scheduler to start the tasks executing. */
     vTaskStartScheduler();
 }

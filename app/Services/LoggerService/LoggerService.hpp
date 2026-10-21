@@ -15,6 +15,7 @@
 #include <Logger/Logger.hpp>
 #include <ServiceTemplate/Service.hpp>
 #include <Settings.hpp>
+#include <Arduino.h>
 
 using namespace types;
 
@@ -36,16 +37,16 @@ namespace services
 
         uint8_t m_MaxLogSize = settings::MaxLogSize;
         void flushUart();
-        // TODO: PR may be next steps to implement
-        // void flushSWO();
-        // void flushSD();
+        
+        usb_serial_class& m_Serial;
 
       public:
         LoggerService(const char *serviceName,
                       configSTACK_DEPTH_TYPE stackDepth,
                       const UBaseType_t servicePriority,
                       StackType_t *stackBuffer, StaticTask_t *taskBuffer,
-                      loggerSettings settings, QueueHandle_t loggerQueue);
+                      loggerSettings settings, QueueHandle_t loggerQueue,
+                      usb_serial_class& hwSerial);
 
         [[noreturn]] void task() override;
     };

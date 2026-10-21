@@ -30,6 +30,7 @@ void Heartbeat::task()
     LOG_INF("HeartBeat started");
     while (true)
     {
+        LOG_INF("HeartBeat started");
         digitalWrite(INTERNAL_LED, HIGH);
         vTaskDelay(pdMS_TO_TICKS(m_blinkTime));
         digitalWrite(INTERNAL_LED, LOW);
