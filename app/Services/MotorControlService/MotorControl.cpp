@@ -116,6 +116,7 @@ void MotorControl::task()
     {
         LOG_WRN("Failed to initialize PCA9685\r\n");
     }
+    LOG_TRC("Sucesfully initalized PCA!");
     const TickType_t period = pdMS_TO_TICKS(3);
     for (;;)
     {

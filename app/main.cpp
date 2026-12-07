@@ -69,6 +69,7 @@ int main(void)
     Logger->Init(LoggerQueue);
 	Heartbeat.create();
 	LoggerService.create();
+    MotorControl.create();
 	/* Start the scheduler to start the tasks executing. */
     vTaskStartScheduler();
 }
